@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JokePile :: The jokes never stop</title>
+<style>
+/* JokePile: intentionally circa 1996-1999 */
+*{box-sizing:border-box}body{margin:0;background:#d2d2d2;color:#000;font-family:"Times New Roman",Times,serif;font-size:16px}
+a{color:#0000ee;text-decoration:underline;cursor:pointer}a:visited{color:#551a8b}a:hover{color:#ff0000}
+#page{width:760px;max-width:96%;margin:14px auto;background:#fffff0;border:3px ridge #999}
+#masthead{text-align:center;padding:8px 6px 5px;background:#ffffcc;border-bottom:2px groove #aaa}
+#logo{font-family:"Times New Roman",serif;font-size:40px;font-weight:bold;color:#cc0000;text-decoration:underline;margin:3px 0}
+#tagline{font-size:16px;font-style:italic;margin:4px}
+#nav{text-align:center;padding:5px;background:#dcdcdc;border-bottom:1px solid #777;font-size:14px}
+#layout{display:block}#sidebar{display:none}#main{padding:8px 12px}
+#tools{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin:2px 0 12px;padding:6px;border:1px dashed #777;background:#eeeeee}
+#searchbox{display:flex;gap:3px;width:min(100%,340px)}input,textarea,button{font-family:Arial,sans-serif;font-size:13px;border:2px inset #aaa;border-radius:0;background:#fff;color:#000;padding:3px}
+input,textarea{min-width:0}button{background:#ddd;padding:3px 7px;cursor:pointer;border:2px outset #bbb}button:active{border:2px inset #bbb}
+#searchbox input{flex:1}#make{font-weight:bold}#finderTools{display:flex;flex-direction:column;align-items:flex-end;gap:4px;width:100%}
+.toolrow{display:flex;gap:3px;width:min(100%,340px)}.toolrow input{flex:1}
+#archiveTitle{font-family:"Times New Roman",serif;font-size:23px;text-align:center;color:#000080;text-decoration:underline;margin:12px 0 4px}
+#notice{padding:5px;border:1px solid #888;background:#ffffcc;margin:8px 0;font-size:13px;text-align:center}
+.joke{padding:7px 2px 8px;border-bottom:1px dotted #555;line-height:1.35;overflow-wrap:anywhere}
+.jokehead{font-size:13px;color:#333;margin-bottom:3px}.jokeText{white-space:pre-wrap;font-size:16px}.jokefoot{font-size:13px;color:#333;margin-top:3px}
+#submitArea{display:none;border:2px groove #999;background:#ffffcc;padding:8px;margin:10px 0}#submitArea textarea{width:100%;height:90px;margin:5px 0}#submitArea .small{font-size:13px;color:#333}
+#status{min-height:16px;color:#555;text-align:right;font-size:12px}#paging{padding:12px;text-align:center}#footer{border-top:1px solid #777;background:#ddd;padding:8px;text-align:center;font-size:13px;color:#333}
+#loading{padding:20px;text-align:center;color:#555}.empty{padding:20px;text-align:center;color:#555}
+#about{font-size:14px;margin-top:20px;border-top:1px dashed #888;padding-top:10px}
+@media(max-width:600px){#page{max-width:100%;width:100%;margin:0;border-left:0;border-right:0}#main{padding:6px}#logo{font-size:34px}.toolrow,#searchbox{width:100%}}
+</style>
+</head>
+<body><div id="page">
+<header id="masthead"><h1 id="logo">JokePile</h1><div id="tagline">A public collection of jokes. It just keeps growing.</div><div style="font-size:10px">[ <a href="#archive">THE ARCHIVE</a> | <a href="#submit" onclick="openSubmit();return false">POST A JOKE</a> | <a href="#about">ABOUT</a> ]</div></header>
+<div id="nav">You are here: <a href="#">JokePile</a> &gt; The joke archive</div>
+<div id="layout"><aside id="sidebar">
+<div class="sidehead">JokePile menu</div><div class="sideitem"><a href="#archive" onclick="resetFilters()">All jokes</a></div><div class="sideitem"><a href="#submit" onclick="openSubmit();return false">Add a joke</a></div><div class="sideitem"><a href="#" onclick="randomJoke();return false">Random joke</a></div>
+<div class="sidehead">Find things</div><div class="sideitem"><a href="#tools">Search the pile</a></div><div class="sideitem"><a href="#tools">Find an author #</a></div><div class="sideitem"><a href="#tools">Find words</a></div>
+<div class="sidehead">Information</div><div class="sideitem"><a href="#about">What is this?</a></div><div class="sideitem"><a href="#about">Posting guidelines</a></div>
+<div class="sidehead">Archive stats</div><div class="sideitem" id="stats">Counting jokes...</div>
+<hr><div style="font-size:10px;color:#555">No likes. No rankings. Just jokes piling up.</div>
+</aside><main id="main">
+<div id="tools"><div id="searchbox"><input id="search" placeholder="Search jokes..." aria-label="Search jokes"><button onclick="searchAll()">Search</button></div><button id="make" onclick="openSubmit()">[ + Make a Joke ]</button>
+<div id="finderTools"><div class="toolrow"><input id="userSearch" placeholder="Find jokes by Anonymous #"><button onclick="findUser()">Find user</button></div><div class="toolrow"><input id="wordSearch" placeholder="Find jokes containing words"><button onclick="findWords()">Find words</button></div><div id="status"></div></div></div>
+<div id="submitArea"><b>Post a joke to the pile</b><div class="small">Your anonymous number is assigned automatically. Once submitted, jokes are permanent and visible to everyone.</div><textarea id="jokeInput" maxlength="2000" placeholder="Type your joke here..."></textarea><div style="display:flex;gap:5px;justify-content:flex-end"><button onclick="closeSubmit()">Cancel</button><button onclick="postJoke()">Post joke</button></div></div>
+<div id="notice">Welcome to JokePile. Jokes are public, anonymous, and permanently added to the archive. Please don't post personal information.</div>
+<div id="archiveTitle">The Joke Archive</div><div id="filterLabel"></div><div id="jokes"><div id="loading">Connecting to JokePile...</div></div><div id="paging"></div>
+<section id="about" style="margin-top:35px;border-top:1px solid #888;padding-top:10px"><b>About JokePile</b><p>JokePile is a public, growing archive. Posts are shown under anonymous account numbers. There are no likes or scores. The pile just gets bigger.</p><p>Jokes are intended to stay in the archive. Don't submit private information, spam, or content intended to threaten or target someone.</p></section>
+</main></div><footer id="footer">JokePile &nbsp;|&nbsp; Last updated: whenever somebody posts &nbsp;|&nbsp; <a href="#">Back to top</a></footer></div>
+<script>
+// Configure this with your Supabase project URL and public anon key after running setup.sql.
+const SUPABASE_URL = 'https://ieomyfpsxwpcuizrtwif.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_JEKNCBEkg-ywJB0Z1Pvkng_Oi2WUfhT';
+const PAGE_SIZE=50;let allJokes=[],filtered=[],page=0,client=null,currentUser=null;
+const $=id=>document.getElementById(id);
+function setStatus(s){$('status').textContent=s||''}
+function openSubmit(){ $('submitArea').style.display='block';$('jokeInput').focus();location.hash='submit'; }
+function closeSubmit(){ $('submitArea').style.display='none'; }
+function resetFilters(){filtered=allJokes;page=0;$('filterLabel').innerHTML='';render();}
+function render(){const list=filtered;const start=page*PAGE_SIZE;const shown=list.slice(start,start+PAGE_SIZE);$('jokes').innerHTML='';if(!shown.length){$('jokes').innerHTML='<div class="empty">No jokes found. Try a different search.</div>'; $('paging').innerHTML='';return;}
+for(const j of shown){let el=document.createElement('article');el.className='joke';el.innerHTML=`<div class="jokehead">Joke #${String(j.id).padStart(6,'0')} &nbsp;|&nbsp; <a href="#" onclick="findUserById(${j.author_number});return false">Anonymous #${j.author_number}</a> &nbsp;|&nbsp; ${new Date(j.created_at).toLocaleDateString()}</div><div class="jokeText"></div><div class="jokefoot">[ <a href="#" onclick="findUserById(${j.author_number});return false">More from Anonymous #${j.author_number}</a> ]</div>`;el.querySelector('.jokeText').textContent=j.body;$('jokes').appendChild(el);}
+let pages=Math.ceil(list.length/PAGE_SIZE);$('paging').innerHTML=pages>1?`${page>0?'<a href="#" onclick="page--;render();return false">&lt;&lt; Previous</a>':''} &nbsp; Page ${page+1} of ${pages} &nbsp; ${page<pages-1?'<a href="#" onclick="page++;render();return false">Next &gt;&gt;</a>':''}`:'';
+}
+function applyFilter(list,label){filtered=list;page=0;$('filterLabel').innerHTML=label?`<div style="padding:5px 0;color:#555">${label} &nbsp; <a href="#" onclick="resetFilters();return false">[clear]</a></div>`:'';render();}
+function searchAll(){let q=$('search').value.trim().toLowerCase();if(!q)return resetFilters();applyFilter(allJokes.filter(j=>j.body.toLowerCase().includes(q)),`Search results for: ${escapeHtml(q)}`);}
+function findUser(){let n=parseInt($('userSearch').value.replace(/[^0-9]/g,''));if(!n)return;findUserById(n);}
+function findUserById(n){applyFilter(allJokes.filter(j=>j.author_number===n),`Jokes by Anonymous #${n}`);$('userSearch').value=n;}
+function findWords(){let q=$('wordSearch').value.trim().toLowerCase();if(!q)return;let terms=q.split(/\s+/);applyFilter(allJokes.filter(j=>terms.every(t=>j.body.toLowerCase().includes(t))),`Jokes containing: ${escapeHtml(q)}`);}
+function randomJoke(){if(!allJokes.length)return;let j=allJokes[Math.floor(Math.random()*allJokes.length)];findUserById(j.author_number);let target=[...document.querySelectorAll('.joke')].find(x=>x.textContent.includes('Joke #'+String(j.id).padStart(6,'0')));if(target)target.scrollIntoView();}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function connect(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.startsWith('YOUR_')){$('jokes').innerHTML='<div class="empty"><b>The shared archive needs connecting.</b><br><br>Set your Supabase URL and public anon key in this file and run the database setup script.<br><br>Local preview mode is not enabled; posts will not be falsely presented as public.</div>'; $('stats').textContent='Not connected';return;}
+try{let s=await import('https://esm.sh/@supabase/supabase-js@2');client=s.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data,error}=await client.auth.signInAnonymously();if(error)throw error;currentUser=data.user;await loadJokes();client.channel('jokepile-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'jokes'},payload=>{if(!allJokes.some(j=>j.id===payload.new.id)){allJokes.unshift(payload.new);allJokes.sort((a,b)=>b.id-a.id);filtered=allJokes;render();updateStats();}}).subscribe();}catch(e){$('jokes').innerHTML='<div class="empty">Could not connect to the archive. Check the Supabase setup and refresh.<br><small>'+escapeHtml(e.message||'')+'</small></div>';}}
+async function loadJokes(){let {data,error}=await client.from('jokes').select('*').order('id',{ascending:false});if(error)throw error;allJokes=data||[];filtered=allJokes;render();updateStats();}
+function updateStats(){$('stats').innerHTML=`${allJokes.length.toLocaleString()} joke(s) currently loaded`;}
+async function postJoke(){let body=$('jokeInput').value.trim();if(!body){setStatus('Please enter a joke first.');return;}if(!client||!currentUser){setStatus('Archive is not connected.');return;}setStatus('Posting...');let {data,error}=await client.rpc('post_joke',{joke_text:body});if(error){setStatus('Could not post: '+error.message);return;}$('jokeInput').value='';closeSubmit();setStatus('Posted! Your joke is now in the pile.');await loadJokes();setTimeout(()=>setStatus(''),4000);}
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter')searchAll();});$('userSearch').addEventListener('keydown',e=>{if(e.key==='Enter')findUser();});$('wordSearch').addEventListener('keydown',e=>{if(e.key==='Enter')findWords();});connect();
+</script></body></html>
